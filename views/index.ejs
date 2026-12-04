@@ -109,26 +109,26 @@
     var area = chart.chartArea;
     var yScale = chart.scales && chart.scales.y;
     if (!area || !yScale) {
-      return 'blue';
+      return 'red';
     }
     var top = area.top;
     var bottom = area.bottom;
     if (bottom <= top) {
-      return 'blue';
+      return 'red';
     }
     var yZero = yScale.getPixelForValue(0);
     if (yZero <= top) {
-      return 'red';
+      return 'cornflowerblue';
     }
     if (yZero >= bottom) {
-      return 'blue';
+      return 'red';
     }
     var stop = (yZero - top) / (bottom - top);
     var gradient = chart.ctx.createLinearGradient(0, top, 0, bottom);
-    gradient.addColorStop(0, 'blue');
-    gradient.addColorStop(stop, 'blue');
+    gradient.addColorStop(0, 'red');
     gradient.addColorStop(stop, 'red');
-    gradient.addColorStop(1, 'red');
+    gradient.addColorStop(stop, 'cornflowerblue');
+    gradient.addColorStop(1, 'cornflowerblue');
     return gradient;
   }
 
