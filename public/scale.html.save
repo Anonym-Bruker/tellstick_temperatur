@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scaled Frame</title>
+</head>
+<body>
+<style>
+	.frame-wrapper {
+    		display: flex;
+	    	flex-direction: row;
+    		align-items: flex-start;
+		background-color: black;
+	}
+
+	  .controls {
+	    	display: flex;
+	    	flex-direction: column;
+	    	align-items: center;
+	    	flex-shrink: 0;          /* don’t let it collapse */
+		background-color: black;
+	}
+
+	.controls button {
+		width: 36px;
+		height: 36px;
+		font-size: 18px;
+		cursor: pointer;
+		background-color: black;
+		color: white;
+	}
+
+	.url-label,
+	.scale-label {
+		color: white;
+		font-size: 13px;
+		text-align: center;
+	}
+
+	.iframe-container {
+		/* optional: keep it from growing too aggressively */
+		display: flex;
+		justify-content: flex-start;
+		align-items: flex-start;
+		/* keep any other rules you already have */
+	}
+
+	.iframe-container iframe {
+		margin: 0;
+		position: relative;
+		top: 0;
+		left: 0;
+	}
+</style>
+
+<div class="frame-wrapper">
+  <div class="controls">
+    <button id="prevUrl" title="Previous URL">←</button>
+    <span class="url-label" id="urlLabel">1 / 3</span>
+    <button id="nextUrl" title="Next URL">→</button>
+    <hr style="width: 100%; margin: 4px 0;">
+    <button id="down" title="Scale down">↓</button>
+    <button id="up" title="Scale up">↑</button>
+    <span class="scale-label" id="scaleLabel">70%</span>
+  </div>
+
+  <div class="iframe-container" id="container">
+    <iframe id="frame" src="https://www.yr.no/nb/innhold/11-6300/meteogram.svg?mode=dark" title="page"></iframe>
+  </div>
+</div>
+
+<script>
+  // --- URL switching ---
+  const urls = [
+    "https://www.yr.no/nb/innhold/11-6300/meteogram.svg?mode=dark",
+    "https://www.yr.no/nb/innhold/1-2842264/meteogram.svg?mode=dark",
+    "https://www.yr.no/nb/innhold/1-22610/meteogram.svg?mode=dark"
+  ];
+
+  let currentIndex = 0;
+  const frame = document.getElementById("frame");
+  const urlLabel = document.getElementById("urlLabel");
+
+  function updateFrame() {
+    frame.src = urls[currentIndex];
+    urlLabel.textContent = `${currentIndex + 1} / ${urls.length}`;
+  }
+
+  document.getElementById("prevUrl").addEventListener("click", () => {
+    currentIndex = (currentIndex - 1 + urls.length) % urls.length;
+    updateFrame();
+  });
+
+  document.getElementById("nextUrl").addEventListener("click", () => {
+    currentIndex = (currentIndex + 1) % urls.length;
+    updateFrame();
+  });
+
+  // --- Scaling ---
+  const baseWidth = 60;   // vw at 100%
+  const baseHeight = 40;  // vh at 100%
+  let scale = 0.7;
+  const minScale = 0.2;
+  const maxScale = 1.5;
+  const step = 0.05;
+
+  const container = document.getElementById("container");
+  const label = document.getElementById("scaleLabel");
+
+  function updateScale() {
+    scale = Math.round(scale * 100) / 100;
+    scale = Math.max(minScale, Math.min(maxScale, scale));
+
+    const inv = 1 / scale;
+    container.style.width = (baseWidth * scale) + "vw";
+    container.style.height = (baseHeight * scale) + "vh";
+
+    frame.style.width = (inv * 100) + "%";
+    frame.style.height = (inv * 100) + "%";
+    frame.style.transform = `scale(${scale})`;
+
+    label.textContent = Math.round(scale * 100) + "%";
+  }
+
+  document.getElementById("up").addEventListener("click", () => {
+    scale += step;
+    updateScale();
+  });
+
+  document.getElementById("down").addEventListener("click", () => {
+    scale -= step;
+    updateScale();
+  });
+
+  // Initialize both
+  updateFrame();
+  updateScale();
+</script>
+
+</body><style>
+        .frame-wrapper {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+                background-color: black;
+        }
+
+          .controls {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                flex-shrink: 0;          /* don’t let it collapse */
+                background-color: black;
+        }
+
+        .controls button {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+                cursor: pointer;
+                background-color: black;
+                color: white;
+        }
+
+        .url-label,
+        .scale-label {
+                color: white;
+                font-size: 13px;
+                text-align: center;
+        }
+
+        .iframe-container {
+                /* optional: keep it from growing too aggressively */
+                display: flex;
+                justify-content: flex-start;
+                align-items: flex-start;
+                /* keep any other rules you already have */
+        }
+
+        .iframe-container iframe {
+                margin: 0;
+                position: relative;
+                top: 0;
+                left: 0;
+        }
+</style>
+</html>

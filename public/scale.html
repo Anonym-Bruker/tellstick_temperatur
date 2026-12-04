@@ -3,98 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <title>Scaled Frame</title>
-  <style>
-    body {
-      	margin: 0;
-      	background: #000000;
-      	font-family: system-ui, sans-serif;
-    }
-    .controls {
-    	margin-bottom: 12px;
-    	display: flex;
-    	gap: 8px;
-	color: white;
-    	align-items: center;
-    }
-    button {
-      	font-size: 1.4rem;
-      	width: 36px;
-      	height: 36px;
-      	cursor: pointer;
-	color: white;
-      	background: #000000;
-      	border-radius: 4px;
-    }
-    button:hover { background: #eee; }
-    .scale-label { font-weight: 600; min-width: 50px; }
-    .frame-wrapper {
-      display: inline-block;
-      overflow: hidden;
-      background: #000000;
-    }
-    .iframe-container {
-      position: relative;
-      overflow: hidden;
-    }
-    iframe {
-      border: none;
-      position: absolute;
-      top: 0;
-      left: 0;
-      transform-origin: top left;
-    }
-  </style>
 </head>
 <body>
+<style>
+        .frame-wrapper {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+                background-color: black;
+        }
 
-  <div class="frame-wrapper">
-    <div class="iframe-container" id="container">
-      <iframe id="frame" src="https://www.yr.no/nb/innhold/11-6300/meteogram.svg?mode=dark" title="page"></iframe>
-    </div>  <div class="controls">
-    <button id="down" title="Scale down">↓</button>
-    <button id="up" title="Scale up">↑</button>
-    <span class="scale-label" id="scaleLabel">50%</span>
+          .controls {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                flex-shrink: 0;
+                background-color: black;
+        }
+
+        .controls button {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+                cursor: pointer;
+                background-color: black;
+                color: white;
+		border: none;
+        }
+
+        .url-label,
+        .scale-label {
+                color: white;
+                font-size: 13px;
+                text-align: center;
+        }
+
+        .iframe-container {
+                display: flex;
+                justify-content: flex-start;
+                align-items: flex-start;
+		position: relative;
+		overflow: hidden;
+        }
+
+        .iframe-container iframe {
+                margin: 0;
+                position: absolute;
+                top: 0;
+                left: 0;
+		transform-origin: top left;
+		border: none;
+		outline: none;
+        }
+</style>
+<div class="frame-wrapper">
+  <div class="controls">
+	<button id="nextUrl" title="Forrige URL">
+        	<svg viewBox="0 0 24 24" aria-hidden="true">
+                	<path d="M9.5 5.5 L16 12 L9.5 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</button>
+    	<span class="url-label" id="urlLabel">1 / 3</span>
+    	<button id="prevUrl" title="Neste URL">
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+        		<path d="M14.5 5.5 L8 12 L14.5 18.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</button>
+    <hr style="width: 100%; margin: 4px 0;">
+	<button id="up" title="Scale up">
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M5.5 14.5 L12 8 L18.5 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</button>
+	<span class="scale-label" id="scaleLabel">70%</span>
+	<button id="down" title="Scale down">
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M5.5 9.5 L12 16 L18.5 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</button>
   </div>
+
+  <div class="iframe-container" id="container">
+    <iframe id="frame" src="https://www.yr.no/nb/innhold/11-6300/meteogram.svg?mode=dark" title="page"></iframe>
   </div>
-  </div>
-  <script>
-    const baseWidth = 240;   // vw at 100%
-    const baseHeight = 250;  // vh at 100%
-    let scale = 0.7;
-    const minScale = 0.2;
-    const maxScale = 1.5;
-    const step = 0.05;
+</div>
 
-    const container = document.getElementById("container");
-    const frame = document.getElementById("frame");
-    const label = document.getElementById("scaleLabel");
+<script>
+  // --- URL switching ---
+  const urls = [
+    "https://www.yr.no/nb/innhold/11-6300/meteogram.svg?mode=dark",
+    "https://www.yr.no/nb/innhold/1-2842264/meteogram.svg?mode=dark",
+    "https://www.yr.no/nb/innhold/1-22610/meteogram.svg?mode=dark"
+  ];
 
-    function update() {
-      scale = Math.round(scale * 100) / 100;
-      scale = Math.max(minScale, Math.min(maxScale, scale));
+  let currentIndex = 0;
+  const frame = document.getElementById("frame");
+  const urlLabel = document.getElementById("urlLabel");
 
-      const inv = 1 / scale;
-      container.style.width = (baseWidth * scale) + "vw";
-      container.style.height = (baseHeight * scale) + "vh";
+  function updateFrame() {
+    frame.src = urls[currentIndex];
+    urlLabel.textContent = `${currentIndex + 1} / ${urls.length}`;
+  }
 
-      frame.style.width = (inv * 100) + "%";
-      frame.style.height = (inv * 100) + "%";
-      frame.style.transform = `scale(${scale})`;
+  document.getElementById("prevUrl").addEventListener("click", () => {
+    currentIndex = (currentIndex - 1 + urls.length) % urls.length;
+    updateFrame();
+  });
 
-      label.textContent = Math.round(scale * 100) + "%";
-    }
+  document.getElementById("nextUrl").addEventListener("click", () => {
+    currentIndex = (currentIndex + 1) % urls.length;
+    updateFrame();
+  });
 
-    document.getElementById("up").addEventListener("click", () => {
-      scale += step;
-      update();
-    });
+  // --- Scaling ---
+  const baseWidth = 1100;
+  const baseHeight = 400;
+  let scale = 0.7;
+  const minScale = 0.2;
+  const maxScale = 1.2;
+  const step = 0.05;
+  const cropTop = 50;
 
-    document.getElementById("down").addEventListener("click", () => {
-      scale -= step;
-      update();
-    });
+  const container = document.getElementById("container");
+  const label = document.getElementById("scaleLabel");
 
-    update();
-  </script>
+  function updateScale() {
+    scale = Math.round(scale * 100) / 100;
+    scale = Math.max(minScale, Math.min(maxScale, scale));
+
+    const inv = 1 / scale;
+    container.style.width = (baseWidth * scale) + "px";
+    container.style.height = (baseHeight * scale) + "px";
+
+    frame.style.width = (inv * 100) + "%";
+    frame.style.height = (inv * 100) + "%";
+    frame.style.transform = `scale(${scale}) translateY(${-cropTop}px)`;
+    label.textContent = Math.round(scale * 100) + "%";
+  }
+
+  document.getElementById("up").addEventListener("click", () => {
+    scale += step;
+    updateScale();
+  });
+
+  document.getElementById("down").addEventListener("click", () => {
+    scale -= step;
+    updateScale();
+  });
+
+  // Initialize both
+  updateFrame();
+  updateScale();
+</script>
+
 </body>
 </html>
