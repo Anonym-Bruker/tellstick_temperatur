@@ -27,7 +27,7 @@
   .chart-area {
     flex: 1 1 auto;
     min-width: 0;
-    height: 175px;
+    height: 150px;
     position: relative;
   }
   .chart-area canvas {
@@ -101,7 +101,36 @@
 <script>
 
   const ctxtemp = document.getElementById('tempChart');
+
   const dayLineColor = "<%= darkmode == "on" ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.8)" %>";
+
+  function temperatureLineColor(context) {
+    var chart = context.chart;
+    var area = chart.chartArea;
+    var yScale = chart.scales && chart.scales.y;
+    if (!area || !yScale) {
+      return 'blue';
+    }
+    var top = area.top;
+    var bottom = area.bottom;
+    if (bottom <= top) {
+      return 'blue';
+    }
+    var yZero = yScale.getPixelForValue(0);
+    if (yZero <= top) {
+      return 'red';
+    }
+    if (yZero >= bottom) {
+      return 'blue';
+    }
+    var stop = (yZero - top) / (bottom - top);
+    var gradient = chart.ctx.createLinearGradient(0, top, 0, bottom);
+    gradient.addColorStop(0, 'blue');
+    gradient.addColorStop(stop, 'blue');
+    gradient.addColorStop(stop, 'red');
+    gradient.addColorStop(1, 'red');
+    return gradient;
+  }
 
   const dayBoundaryPlugin = {
     id: 'dayBoundary',
@@ -144,12 +173,7 @@
       labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
       datasets: [{
 			label: 'Temperatur',
-		        <%if(darkmode == "on"){%>
-			borderColor: 'white',
-			<%}%>
-		        <%if(darkmode == "off"){%>
-			borderColor: 'black',
-			<%}%>
+			borderColor: temperatureLineColor,
         data: [12, 19, 3, 5, 2, 3],
         borderWidth: 3
       }]
